@@ -22,6 +22,7 @@
 
 
 <h2 style="color: #7a1c1c;">Search Results</h2>
+<p>Average price for this category and price range: @ViewBag.ProsjecnaCijena.ToString("F2") USD</p>
 
 @if (!string.IsNullOrEmpty(ViewBag.Query) || ViewBag.FlowerTypes != null || ViewBag.Colors != null ||
      !string.IsNullOrEmpty(ViewBag.Category) || !string.IsNullOrEmpty(ViewBag.Price))

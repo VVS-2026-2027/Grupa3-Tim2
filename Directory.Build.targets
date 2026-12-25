@@ -1,0 +1,8 @@
+<Project>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Cvjecara_Latica'">
+    <Compile Remove="tests/**;benchmark/**" />
+    <Content Remove="tests/**;benchmark/**" />
+    <None Remove="tests/**;benchmark/**" />
+    <EmbeddedResource Remove="tests/**;benchmark/**" />
+  </ItemGroup>
+</Project>

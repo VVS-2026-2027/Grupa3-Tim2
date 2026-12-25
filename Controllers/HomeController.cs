@@ -8,7 +8,7 @@ using System.Diagnostics;
 namespace Cvjecara_Latica.Controllers
 {
     
-    public class HomeController : Controller
+    public partial class HomeController : Controller    // klasa podijeljena u dva fajla
     {
     private readonly ILogger<HomeController> _logger;
     private readonly UserManager<Person> _userManager;
@@ -352,6 +352,7 @@ namespace Cvjecara_Latica.Controllers
                 }
             }
 
+            ViewBag.ProsjecnaCijena = IzracunajProsjecnuCijenu(_context.Products.ToList(), category, price);
             ViewBag.Query = query;
             ViewBag.FlowerTypes = flowerTypes;
             ViewBag.Colors = colors;

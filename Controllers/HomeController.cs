@@ -352,7 +352,7 @@ namespace Cvjecara_Latica.Controllers
                 }
             }
 
-            ViewBag.ProsjecnaCijena = IzracunajProsjecnuCijenu(_context.Products.ToList(), category, price);
+            ViewBag.ProsjecnaCijena = IzracunajProsjecnuCijenuRefaktor(_context.Products.ToList(), category, price);
             ViewBag.Query = query;
             ViewBag.FlowerTypes = flowerTypes;
             ViewBag.Colors = colors;

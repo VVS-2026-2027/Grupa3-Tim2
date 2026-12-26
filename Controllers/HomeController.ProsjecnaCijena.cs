@@ -209,5 +209,65 @@ namespace Cvjecara_Latica.Controllers
 
             return suma / broj;
         }
+
+
+        // KORAK 4: Refaktoring
+        private const char SeparatorOpsega = '-';
+        private const string OznakaValute = "USD";
+        private const double NajmanjaCijena = 0;
+        private const double NajvecaCijena = double.MaxValue;
+
+        [NonAction]
+        public double IzracunajProsjecnuCijenuRefaktor(List<Product> proizvodi, string? category, string? price)
+        {
+            var (min, max) = OdrediOpsegCijena(price);
+            double suma = 0;
+            int broj = 0;
+
+            foreach (Product proizvod in proizvodi)
+            {
+                if (OdgovaraFilteru(proizvod, category, min, max))
+                {
+                    suma += proizvod.Price;
+                    broj++;
+                }
+            }
+
+            return broj == 0 ? 0 : suma / broj;
+        }
+
+        private static (double Min, double Max) OdrediOpsegCijena(string? price)
+        {
+            if (string.IsNullOrWhiteSpace(price))
+                return (NajmanjaCijena, NajvecaCijena);
+
+            string[] granice = price.Split(SeparatorOpsega);
+
+            if (granice.Length == 1 && PokusajProcitatiCijenu(granice[0], out int tacna))
+                return (tacna, tacna);
+
+            if (granice.Length == 2 &&
+                int.TryParse(granice[0].Trim(), out int min) &&
+                PokusajProcitatiCijenu(granice[1], out int max))
+                return (min, max);
+
+            return (NajmanjaCijena, NajvecaCijena);
+        }
+
+        private static bool PokusajProcitatiCijenu(string tekst, out int cijena)
+        {
+            return int.TryParse(tekst.Replace(OznakaValute, "").Trim(), out cijena);
+        }
+
+        private static bool OdgovaraFilteru(Product proizvod, string? category, double min, double max)
+        {
+            return JeTrazenaKategorija(proizvod, category) && proizvod.Price >= min && proizvod.Price <= max;
+        }
+
+        private static bool JeTrazenaKategorija(Product proizvod, string? category)
+        {
+            return string.IsNullOrWhiteSpace(category) ||
+                   string.Compare(proizvod.Category, category, StringComparison.OrdinalIgnoreCase) == 0;
+        }
     }
 }

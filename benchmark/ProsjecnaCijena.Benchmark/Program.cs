@@ -35,4 +35,7 @@ public class ProsjecnaCijenaBenchmark
     public double Tuning1() => _kontroler.IzracunajProsjecnuCijenu1(_proizvodi, "rosebox", "20-50");
 
     // Ovdje dodajemo Tuning2, Tuning3 i Refaktor
+
+    [Benchmark]
+    public double Tuning2() => _kontroler.IzracunajProsjecnuCijenu2(_proizvodi, "rosebox", "20-50");
 }

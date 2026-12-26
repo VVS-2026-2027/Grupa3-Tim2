@@ -256,7 +256,7 @@ namespace Cvjecara_Latica.Controllers
             }
 
             var kalkulator = new KalkulatorCijene();
-            double originalTotal = kalkulator.IzracunajUkupnuCijenu(cartItems, null, out string pregled);
+            double originalTotal = kalkulator.IzracunajUkupnuCijenuRefaktor(cartItems, null, out string pregled);
             total = originalTotal;
 
             // Obrada promo koda
@@ -271,7 +271,7 @@ namespace Cvjecara_Latica.Controllers
                 if (discount != null)
                 {
 
-                    total = kalkulator.IzracunajUkupnuCijenu(cartItems, discount, out pregled);
+                    total = kalkulator.IzracunajUkupnuCijenuRefaktor(cartItems, discount, out pregled);
 
                     // Oznaka da je iskorišten
                     discount.IsUsed = true;

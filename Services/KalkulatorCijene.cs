@@ -6,6 +6,12 @@ namespace Cvjecara_Latica.Services
 {
     public class KalkulatorCijene
     {
+        private const int PodrazumijevanaKolicina = 1;
+        private const int MinKolicinaZaPopust = 10;
+        private const double KolicinskiPopustProcenat = 5;
+        private const double PragZaBesplatnuDostavu = 50;
+        private const double CijenaDostave = 5;
+
         // Korak 0/1: pocetna (baseline) metoda
         public double IzracunajUkupnuCijenu(List<Cart> stavke, Discount? popust, out string pregled)
         {
@@ -197,6 +203,63 @@ namespace Cvjecara_Latica.Services
 
             pregled = _tekst.ToString();
             return ukupno + dostava;
+        }
+
+        // Korak 4: refaktoring - metoda podijeljena na manje, svaka ima jednu odgovornost
+        public double IzracunajUkupnuCijenuRefaktor(List<Cart> stavke, Discount? popust, out string pregled)
+        {
+            double cijenaStavki = 0;
+            CultureInfo kultura = CultureInfo.CurrentCulture;
+            _tekst.Clear();
+
+            foreach (Cart stavka in stavke)
+            {
+                int kolicina = stavka.ProductQuantity ?? PodrazumijevanaKolicina;
+                double cijena = IzracunajCijenuStavke(stavka.Product.Price, kolicina);
+
+                cijenaStavki += cijena;
+                _tekst.Append(kultura, $"{stavka.Product.Name} x {kolicina} = {cijena:F2} USD\n");
+            }
+
+            pregled = _tekst.ToString();
+            return PrimijeniPopust(cijenaStavki, popust) + IzracunajDostavu(cijenaStavki);
+        }
+
+        private static double IzracunajCijenuStavke(double cijenaProizvoda, int kolicina)
+        {
+            double cijena = cijenaProizvoda * kolicina;
+
+            if (kolicina < MinKolicinaZaPopust)
+            {
+                return cijena;
+            }
+
+            return cijena - IzracunajProcenat(cijena, KolicinskiPopustProcenat);
+        }
+
+        private static double IzracunajDostavu(double cijenaStavki)
+        {
+            bool placaSeDostava = cijenaStavki > 0 && cijenaStavki < PragZaBesplatnuDostavu;
+            return placaSeDostava ? CijenaDostave : 0;
+        }
+
+        private static double PrimijeniPopust(double cijenaStavki, Discount? popust)
+        {
+            if (popust == null || popust.IsUsed)
+            {
+                return cijenaStavki;
+            }
+
+            double umanjenje = popust.DiscountType == DiscountType.PercentageOff
+                ? IzracunajProcenat(cijenaStavki, popust.DiscountAmount)
+                : popust.DiscountAmount;
+
+            return Math.Max(0, cijenaStavki - umanjenje);
+        }
+
+        private static double IzracunajProcenat(double iznos, double procenat)
+        {
+            return iznos * procenat / 100;
         }
     }
 }

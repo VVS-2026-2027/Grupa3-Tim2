@@ -36,6 +36,8 @@ namespace ProsjecnaCijena.Tests
             // Ovdje dodajemo verzije 2, 3 i Refaktor
 
             Assert.Equal(ocekivano, _kontroler.IzracunajProsjecnuCijenu2(proizvodi, category, price), 6);
+
+            Assert.Equal(ocekivano, _kontroler.IzracunajProsjecnuCijenu3(proizvodi, category, price), 6);
         }
     }
 }

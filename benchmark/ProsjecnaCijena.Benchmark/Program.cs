@@ -38,4 +38,7 @@ public class ProsjecnaCijenaBenchmark
 
     [Benchmark]
     public double Tuning2() => _kontroler.IzracunajProsjecnuCijenu2(_proizvodi, "rosebox", "20-50");
+
+    [Benchmark]
+    public double Tuning3() => _kontroler.IzracunajProsjecnuCijenu3(_proizvodi, "rosebox", "20-50");
 }

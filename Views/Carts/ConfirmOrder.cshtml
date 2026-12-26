@@ -15,6 +15,7 @@
 <p><strong>Address:</strong> @ViewBag.Address</p>
 <p><strong>Phone:</strong> @ViewBag.Phone</p>
 <p><strong>Delivery Date:</strong> @ViewBag.DeliveryDate?.ToString("dd.MM.yyyy. HH:mm")</p>
+<p style="white-space: pre-line">@ViewBag.Pregled</p>
 @if (TempData["DiscountApplied"] != null && (bool)TempData["DiscountApplied"] == true)
 {
     <h4>Total:</h4>

@@ -243,7 +243,7 @@ namespace Cvjecara_Latica.Controllers
                 .ToList();
 
             double total = cartItems.Sum(item => item.Product.Price * (item.ProductQuantity ?? 1));
-            double originalTotal = total;
+            
 
             // Validacija datuma isporuke
             if (deliveryDate < DateTime.Today.AddDays(2) ||
@@ -254,6 +254,10 @@ namespace Cvjecara_Latica.Controllers
                 ViewBag.Total = total;
                 return View("PlaceOrder");
             }
+
+            var kalkulator = new KalkulatorCijene();
+            double originalTotal = kalkulator.IzracunajUkupnuCijenu(cartItems, null, out string pregled);
+            total = originalTotal;
 
             // Obrada promo koda
             if (!string.IsNullOrWhiteSpace(discountCode))
@@ -266,17 +270,8 @@ namespace Cvjecara_Latica.Controllers
 
                 if (discount != null)
                 {
-                    if (discount.DiscountType == DiscountType.PercentageOff)
-                    {
-                        total -= total * discount.DiscountAmount / 100;
-                    }
-                    else // AmountOff
-                    {
-                        total -= discount.DiscountAmount;
-                    }
 
-                    if (total < 0)
-                        total = 0;
+                    total = kalkulator.IzracunajUkupnuCijenu(cartItems, discount, out pregled);
 
                     // Oznaka da je iskorišten
                     discount.IsUsed = true;
@@ -302,6 +297,7 @@ namespace Cvjecara_Latica.Controllers
             ViewBag.Phone = phone;
             ViewBag.DeliveryDate = deliveryDate;
             ViewBag.DiscountCode = discountCode;
+            ViewBag.Pregled = pregled;
 
             return View("ConfirmOrder");
         }

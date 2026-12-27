@@ -15,25 +15,47 @@ Metoda `ProductsController.Index()` samo je učitavala proizvode (V=1). Prošire
 
 **Početni Git commit hash (baseline):** `a126217`
 
-### 1.1. Poređenje ručnog proračuna i IDE alata
+### 1.1. Poređenje ručnog proračuna i rezultata Code Metrics
 
-| Metrika | Ručni proračun | Rezultat IDE alata (Code Metrics) | Napomena / Razlika |
+| Metrika | Ručni proračun | Microsoft Code Metrics | Napomena / Razlika |
 | :--- | :---: | :---: | :--- |
 | **Ciklomatska kompleksnost ($V(G)$)** | 9 | 9 | 23 grane − 16 čvorova + 2 = 9, odnosno 8 odluka + 1. |
 | **Broj linija koda (LOC)** | - | 21 | - |
 | **Indeks održavanja (MI)** | - | 59 | - |
 | **Dubina nasljeđivanja / Coupling** | - | Coupling 8 | - |
 
-### 1.2. Kontrolni graf i IDE Code Metrics
+### 1.2. Kontrolni graf i Code Metrics
 * **Rukom nacrtan kontrolni graf (CFG):**
-  [Predložak grafa za ručno crtanje](dodatak_izvjestaju/LamijaMaglic/Graf.md) · Nedostaje fotografija.
-* **Screenshot IDE Code Metrics alata:**
-  [Izlaz Microsoft.CodeAnalysis.Metrics 5.0.0](dodatak_izvjestaju/LamijaMaglic/Metrike.txt) · Nedostaje snimak IDE-a.
-* **Raspisane putanje u kontrolom grafu:** *(Iz nacrtanog kontrolnog grafa raspisati sve moguće putanje izvršenja koda na osnovu kojih će u nastavku biti kreirani testni slučajevi)*
 
-P1 = 1→2→3→16. P2 = 1→2→4→5→15→16. Ostale putanje nastaju umetanjem blokova između 5 i 15 u P2. Blok B(k) prolazi kroz čvorove od 6 do k redom, zatim 14→5. P3–P9 redom koriste B(7) do B(13). Svaka od tih putanja uvodi barem jednu novu granu. Svaki niz blokova opisuje dodatne iteracije.
+![Rukom nacrtan kontrolni graf](dodatak_izvjestaju/LamijaMaglic/KontrolniGraf.jpg)
+
+U čvoru 11 kod provjerava `Price < 0.01`. Cijena od 0,01 USD je dozvoljena, što potvrđuje test `Granice`.
+
+**Microsoft Code Metrics u terminalu Ridera**
+
+  [Izlaz Microsoft.CodeAnalysis.Metrics 5.0.0](dodatak_izvjestaju/LamijaMaglic/Metrike.txt) prikazuje početnu metodu u prvom redu. Snimak prikazuje izlaz lokalnog programa koji koristi Microsoftovu biblioteku u terminalu Ridera na macOS-u. Redovi 2–4 prikazuju tri iteracije tuninga.
+
+![Microsoft Code Metrics za sve verzije obračuna](dodatak_izvjestaju/LamijaMaglic/MetrikeTerminal.png)
+
+**Nezavisne putanje u kontrolnom grafu**
+
+| Putanja | Test | Redoslijed čvorova | Ishod |
+| --- | --- | --- | --- |
+| P1 | TC-01 | 1 → 2 → 3 → 16 | Lista je null, metoda vraća nulu. |
+| P2 | TC-02 | 1 → 2 → 4 → 5 → 15 → 16 | Prazna lista, petlja se preskače. |
+| P3 | TC-03 | 1 → 2 → 4 → 5 → 6 → 7 → 14 → 5 → 15 → 16 | Stavka je null. |
+| P4 | TC-04 | 1 → 2 → 4 → 5 → 6 → 7 → 8 → 14 → 5 → 15 → 16 | Količina je nula. |
+| P5 | TC-05 | 1 → 2 → 4 → 5 → 6 → 7 → 8 → 9 → 14 → 5 → 15 → 16 | Količina prelazi 1000. |
+| P6 | TC-06 | 1 → 2 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 14 → 5 → 15 → 16 | Cijena je NaN. |
+| P7 | TC-07 | 1 → 2 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 14 → 5 → 15 → 16 | Cijena je ispod 0,01 USD. |
+| P8 | TC-08 | 1 → 2 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 14 → 5 → 15 → 16 | Cijena prelazi 10 000 USD. |
+| P9 | TC-09 | 1 → 2 → 4 → 5 → 6 → 7 → 8 → 9 → 10 → 11 → 12 → 13 → 14 → 5 → 15 → 16 | Ispravna stavka ulazi u zbir. |
+
+**Putanje s više iteracija.** Za svaku listu koja nije null početak je 1 → 2 → 4 → 5, a završetak 15 → 16. Između njih se za svaku stavku izvrši jedan blok B(k), gdje se redom prolazi od čvora 6 do čvora k, pa kroz 14 → 5. Vrijednosti k od 7 do 12 označavaju razlog preskakanja, a 13 dodavanje iznosa. Tako se može opisati bilo koji broj iteracija. Testovi pokrivaju svih devet nezavisnih putanja i odabrane kombinacije blokova iz tabele 2.2.
+
 ### 1.3. Diskusija kvaliteta koda
- **Kratka analiza (maksimalno 3 rečenice):** Iako metoda ima 21 liniju, osam odluka zahtijeva devet nezavisnih putanja. MI 59 ostavlja prostor za poboljšanje jer su validacija i računanje u istoj petlji. Odvajanje od baze omogućava ponovljive testove.
+
+Iako metoda ima 21 liniju, osam odluka zahtijeva devet nezavisnih putanja. MI 59 ostavlja prostor za poboljšanje jer su validacija i računanje u istoj petlji. Odvajanje od baze omogućava ponovljive testove.
 
 ---
 
@@ -43,15 +65,15 @@ P1 = 1→2→3→16. P2 = 1→2→4→5→15→16. Ostale putanje nastaju umetan
 
 ### 2.1. Primijenjene tehnike i pokrivenost (Code Coverage)
 
-| Tehnika testiranja | Primjenjiva? (Da/Ne) | Obrazloženje (ako nije primjenjiva) |Naziv unit test metoda u kodu |
+| Tehnika testiranja | Primjenjiva? (Da/Ne) | Obrazloženje | Testovi iz tabele 2.2 |
 | :--- | :---: | :--- | :---: |
 | **Statement coverage** | Da | Sve izvršive linije, uključujući oba povrata. | NullLista, NullStavka, Rasprodano, NijeBroj, Ispravno |
-| **Branch (Decision) coverage** | Da | Oba ishoda svih odluka. | TC-01–09 |
-| **Condition coverage** | Da | Svaki pojedinačni uslov daje oba ishoda. | TC-04–09 |
-| **MCDC coverage** | Da | TC-09 se poredi sa TC-04 i 05 za količinu te TC-06, 07 i 08 za cijenu. NaN daje netačno za oba poređenja granica. | TC-04–09 |
+| **Branch (Decision) coverage** | Da | Oba ishoda svih odluka. | TC-01 do TC-09 |
+| **Condition coverage** | Da | Svaki pojedinačni uslov daje oba ishoda. | TC-04 do TC-09 |
+| **MC/DC coverage** | Da | TC-09 se poredi sa TC-04 i TC-05 za količinu te TC-06, TC-07 i TC-08 za cijenu. NaN daje netačno za oba poređenja granica. | TC-04 do TC-09 |
 | **Loop coverage** | Da | 0, 1, 2, 4 i 1000 prolaza. Ulaz nema propisan maksimalan broj proizvoda. | Prazna, Ispravno, Granice, Mjesovito, VelikaLista |
 | **Data flow coverage** | Da | TC-02 koristi prazan zbir, TC-09 dodaje iznos, TC-11 čuva prethodni iznos preko preskoka i koristi novi proizvod. | Prazna, Ispravno, Mjesovito |
-| **Path coverage** | Samo bazne | TC-01 do 09 pokrivaju bazu. Broj ponavljanja petlje nije unaprijed ograničen. | TC-01–09 |
+| **Path coverage** | Samo bazne | TC-01 do TC-09 pokrivaju bazu. Broj ponavljanja petlje nije unaprijed ograničen. | TC-01 do TC-09 |
 
 ### 2.2. Dizajnirani testni slučajevi (Pregled)
 
@@ -71,32 +93,43 @@ P1 = 1→2→3→16. P2 = 1→2→4→5→15→16. Ostale putanje nastaju umetan
 | TC-12 | `PolaCenta` | `[P(1, 1.005)]` | 1.01 | P9 |
 | TC-13 | `VelikaLista` | `Enumerable.Repeat(P(3, 2), 1000).ToArray()` | 6000 | B(13) × 1000 |
 
-
-P(količina, cijena) označava proizvod. [Testovi](tests/Zalihe.Tests/ZaliheTests.cs) provjeravaju isti očekivani iznos za svih pet verzija.
+`P(količina, cijena)` označava proizvod. [Testovi](tests/Zalihe.Tests/ZaliheTests.cs) provjeravaju isti očekivani iznos za svih pet verzija.
 
 ### 2.3. Dokaz izvršavanja i pokrivenosti
- **Screenshot Test Runner-a i Code Coverage alata:**
-  [Početni testovi](dodatak_izvjestaju/LamijaMaglic/pre.txt) i [završni testovi](dodatak_izvjestaju/LamijaMaglic/post.txt) prošli su 13/13. Coverlet za metodu bilježi 100% linija i grana. Nedostaje snimak Test Runnera i pokrivenosti.
+
+  [Početni testovi](dodatak_izvjestaju/LamijaMaglic/pre.txt) i [završni testovi](dodatak_izvjestaju/LamijaMaglic/post.txt) prošli su 13/13. Coverlet za metodu bilježi 100% linija i grana.
+
+![Izvorni VSTest HTML izvještaj](dodatak_izvjestaju/LamijaMaglic/vstest.png)
+
+Riderov dotCover prikazuje 100% pokrivenosti iskaza za svih pet verzija metode i pomoćnu metodu `IspravnaStavka`. Početna metoda ima 19 pokrivenih iskaza od 19, a refaktorisana 15 od 15. Vrijednost od 54% odnosi se na cijeli `ProductsController`.
+
+![Pokrivenost iskaza u Rideru](dodatak_izvjestaju/LamijaMaglic/dotCover.png)
+
+Pokrivenost linija i grana prema Coverletovom izvještaju Cobertura XML prikazana je zasebno.
+
+![Pokrivenost linija i grana po metodi](dodatak_izvjestaju/LamijaMaglic/pokrivenost.png)
 
 ---
 
 ## 3. Code Tuning (Optimizacija performansi)
 
- **Alat korišten za mjerenje:** [Stopwatch i GC.GetAllocatedBytesForCurrentThread](benchmark/Zalihe/Program.cs), .NET 8 Release, 100 proizvoda, 10 000 poziva za zagrijavanje i 100 000 mjerenih po verziji. [Prosjeci po pozivu](dodatak_izvjestaju/LamijaMaglic/Mjerenje.txt) iz zajedničkog pokretanja svih verzija.
+ **Alat korišten za mjerenje:** [Stopwatch i GC.GetAllocatedBytesForCurrentThread](benchmark/Zalihe/Program.cs), .NET 8 Release, 100 proizvoda, 10 000 poziva za zagrijavanje i 100 000 mjerenih po verziji. Tabela prikazuje prosjeke po pozivu iz ponovljenog mjerenja prikazanog na snimku. [Prvo mjerenje](dodatak_izvjestaju/LamijaMaglic/Mjerenje.txt) sačuvano je za poređenje.
 
+![Ponovljeno mjerenje u Terminalu](dodatak_izvjestaju/LamijaMaglic/BenchmarkTerminal.png)
 
 ### 3.1. Pregled primijenjenih tehnika i rezultata mjerenja
 
 | Faza / Tehnika tuninga | Git Commit Hash | Opis izmjene (1 rečenica) | Vrijeme izvršavanja ($\mu s$ / $ms$) | Alocirana memorija (B / KB) | McCabe ($V(G)$) | Indeks održavanja (MI) |
 | :--- | :---: | :--- | :---: | :---: | :---: | :---: |
-| **0. Baseline** | `a126217` | Lista iznosa i Sum | 4,704 µs | 4208 B | 9 | 59 |
-| **1. Iznošenje invarijante** | `9a5476d` | Count se čita jednom prije petlje. | 4,771 µs | 4208 B | 9 | 58 |
-| **2. Rezervacija memorije** | `c69c4b6` | Lista dobiva kapacitet jednak broju proizvoda. | 4,029 µs | 1656 B | 9 | 58 |
-| **3. Spajanje petlji** | `fc9aa63` | Iznosi se odmah sabiraju u decimalnoj varijabli. | 3,126 µs | 0 B | 9 | 58 |
+| **0. Baseline** | `a126217` | Lista iznosa i Sum | 3,666 µs | 4208 B | 9 | 59 |
+| **1. Iznošenje invarijante** | `9a5476d` | Count se čita jednom prije petlje. | 3,966 µs | 4208 B | 9 | 58 |
+| **2. Rezervacija memorije** | `c69c4b6` | Lista dobiva kapacitet jednak broju proizvoda. | 3,799 µs | 1656 B | 9 | 58 |
+| **3. Spajanje petlji** | `fc9aa63` | Iznosi se odmah sabiraju u decimalnoj varijabli. | 2,700 µs | 0 B | 9 | 58 |
 
 ### 3.2. Diskusija (Performanse vs. Kvalitet koda)
  **Git commit hash sa implementiranim promjenama:** `fc9aa63`
- **Kratka analiza (maksimalno 4 rečenice):** Prva izmjena je u ovoj seriji bila 1,4% sporija, što može biti varijacija mjerenja. Rezervacija kapaciteta je smanjila alokacije jer lista više ne proširuje niz. Uklanjanjem liste i dodatnog prolaza vrijeme je smanjeno za 33,5% u odnosu na početak. Odluke su ostale iste, a MI je nakon dodavanja lokalne varijable pao za jedan bod.
+
+Prva izmjena je u ovoj seriji bila 8,2% sporija, što može biti varijacija mjerenja. Rezervacija kapaciteta smanjila je alokacije sa 4208 na 1656 B, ali je vrijeme i dalje bilo iznad početnog. Uklanjanjem liste i dodatnog prolaza vrijeme je smanjeno za 26,4% u odnosu na početak. Odluke su ostale iste, a MI je nakon dodavanja lokalne varijable pao za jedan bod.
 
 ---
 
@@ -120,8 +153,10 @@ P(količina, cijena) označava proizvod. [Testovi](tests/Zalihe.Tests/ZaliheTest
 | **Broj linija koda (LOC)** | 22 | 16 | −6 |
 | **Indeks održavanja (MI)** | 58 | 63 | +5 |
 
- **Screenshot finalnog stanja Code Metrics alata:**
-  [Rezultat mjerenja](dodatak_izvjestaju/LamijaMaglic/Metrike.txt) · Nedostaje završni snimak IDE-a.
+**Metrike nakon refaktoringa**
+
+  [Rezultat mjerenja](dodatak_izvjestaju/LamijaMaglic/Metrike.txt) za završnu metodu i pomoćnu funkciju nalazi se u posljednja dva reda [prikaza metrika](dodatak_izvjestaju/LamijaMaglic/MetrikeTerminal.png). Za glavnu metodu coupling je 5, a za pomoćnu 1.
 
 ### 4.3. Zaključak o refaktoringu
- **Kratka analiza (maksimalno 3 rečenice):** Glavna metoda sada opisuje obračun, dok IspravnaStavka zasebno ima CC 2 i MI 73 prema Microsoftovom alatu. Pad kompleksnosti glavne metode djelimično dolazi od premještanja odluka u pomoćnu metodu. Refaktorisana verzija je u ovoj seriji trajala 3,677 µs uz 0 B alokacija po pozivu.
+
+Glavna metoda sada opisuje obračun, dok IspravnaStavka zasebno ima CC 2 i MI 73 prema Microsoftovom alatu. Pad kompleksnosti glavne metode djelimično dolazi od premještanja odluka u pomoćnu metodu. Refaktorisana verzija je u ovoj seriji trajala 3,447 µs uz 0 B alokacija po pozivu.

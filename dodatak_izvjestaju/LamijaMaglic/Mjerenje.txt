@@ -1,0 +1,5 @@
+VrijednostZaliha 4.704 µs 4208 B kontrola=2602875000.00
+VrijednostZaliha1 4.771 µs 4208 B kontrola=2602875000.00
+VrijednostZaliha2 4.029 µs 1656 B kontrola=2602875000.00
+VrijednostZaliha3 3.126 µs 0 B kontrola=2602875000.00
+VrijednostZalihaRefaktorisano 3.677 µs 0 B kontrola=2602875000.00

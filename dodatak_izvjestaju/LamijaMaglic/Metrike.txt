@@ -1,0 +1,6 @@
+VrijednostZaliha CC=9 LOC=21 MI=59 coupling=8
+VrijednostZaliha1 CC=9 LOC=22 MI=58 coupling=8
+VrijednostZaliha2 CC=9 LOC=22 MI=58 coupling=8
+VrijednostZaliha3 CC=9 LOC=22 MI=58 coupling=5
+VrijednostZalihaRefaktorisano CC=5 LOC=16 MI=63 coupling=5
+IspravnaStavka CC=2 LOC=8 MI=73 coupling=1

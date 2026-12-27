@@ -27,7 +27,7 @@ namespace Cvjecara_Latica.Controllers
         {
             var proizvodi = await _context.Products.ToListAsync();
             if (User.IsInRole("Administrator"))
-                ViewData["VrijednostZaliha"] = VrijednostZaliha(proizvodi);
+                ViewData["VrijednostZaliha"] = VrijednostZalihaRefaktorisano(proizvodi);
             return View(proizvodi);
         }
 
@@ -120,6 +120,32 @@ namespace Cvjecara_Latica.Controllers
                 ukupno += (decimal)proizvod.Price * proizvod.Stock;
             }
             return decimal.Round(ukupno, 2, MidpointRounding.AwayFromZero);
+        }
+
+        [NonAction]
+        public static decimal VrijednostZalihaRefaktorisano(IReadOnlyList<Product?>? proizvodi)
+        {
+            if (proizvodi is null)
+                return 0m;
+
+            decimal ukupno = 0m;
+            int brojProizvoda = proizvodi.Count;
+            for (int i = 0; i < brojProizvoda; i++)
+            {
+                var proizvod = proizvodi[i];
+                if (proizvod is not null && IspravnaStavka(proizvod))
+                    ukupno += (decimal)proizvod.Price * proizvod.Stock;
+            }
+            return decimal.Round(ukupno, 2, MidpointRounding.AwayFromZero);
+        }
+
+        private static bool IspravnaStavka(Product proizvod)
+        {
+            const int maksimalnaKolicina = 1000;
+            const double minimalnaCijena = 0.01;
+            const double maksimalnaCijena = 10000;
+            return proizvod.Stock is > 0 and <= maksimalnaKolicina
+                && proizvod.Price is >= minimalnaCijena and <= maksimalnaCijena;
         }
 
         // GET: Products/Details/5

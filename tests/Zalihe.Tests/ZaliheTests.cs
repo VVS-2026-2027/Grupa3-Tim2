@@ -8,6 +8,7 @@ public class ZaliheTests
     private static void Provjeri(Product?[]? lista, decimal rezultat)
     {
         Assert.Equal(rezultat, VrijednostZaliha1(lista));
+        Assert.Equal(rezultat, VrijednostZaliha2(lista));
         Assert.Equal(rezultat, VrijednostZaliha(lista));
     }
 

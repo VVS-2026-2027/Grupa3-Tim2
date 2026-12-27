@@ -7,6 +7,7 @@
 <h1>Index</h1>
 @if (User.IsInRole("Administrator"))
 {
+    <p>Vrijednost zaliha: @ViewData["VrijednostZaliha"] USD</p>
     <p>
         <a asp-action="Create">Create New</a>
     </p>

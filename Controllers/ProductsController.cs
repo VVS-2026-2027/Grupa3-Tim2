@@ -25,7 +25,32 @@ namespace Cvjecara_Latica.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> Index()
         {
-            return View(await _context.Products.ToListAsync());
+            var proizvodi = await _context.Products.ToListAsync();
+            if (User.IsInRole("Administrator"))
+                ViewData["VrijednostZaliha"] = VrijednostZaliha(proizvodi);
+            return View(proizvodi);
+        }
+
+        [NonAction]
+        public static decimal VrijednostZaliha(IReadOnlyList<Product?>? proizvodi)
+        {
+            if (proizvodi is null)
+                return 0m;
+
+            var iznosi = new List<decimal>();
+            for (int i = 0; i < proizvodi.Count; i++)
+            {
+                var proizvod = proizvodi[i];
+                if (proizvod is null)
+                    continue;
+                if (proizvod.Stock <= 0 || proizvod.Stock > 1000)
+                    continue;
+                if (!double.IsFinite(proizvod.Price) || proizvod.Price < 0.01 || proizvod.Price > 10000)
+                    continue;
+
+                iznosi.Add((decimal)proizvod.Price * proizvod.Stock);
+            }
+            return decimal.Round(iznosi.Sum(), 2, MidpointRounding.AwayFromZero);
         }
 
         // GET: Products/Details/5

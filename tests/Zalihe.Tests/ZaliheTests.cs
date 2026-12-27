@@ -9,6 +9,7 @@ public class ZaliheTests
     {
         Assert.Equal(rezultat, VrijednostZaliha1(lista));
         Assert.Equal(rezultat, VrijednostZaliha2(lista));
+        Assert.Equal(rezultat, VrijednostZaliha3(lista));
         Assert.Equal(rezultat, VrijednostZaliha(lista));
     }
 

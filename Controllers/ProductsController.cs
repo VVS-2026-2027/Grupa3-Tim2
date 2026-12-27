@@ -99,6 +99,29 @@ namespace Cvjecara_Latica.Controllers
             return decimal.Round(iznosi.Sum(), 2, MidpointRounding.AwayFromZero);
         }
 
+        [NonAction]
+        public static decimal VrijednostZaliha3(IReadOnlyList<Product?>? proizvodi)
+        {
+            if (proizvodi is null)
+                return 0m;
+
+            int broj = proizvodi.Count;
+            decimal ukupno = 0m;
+            for (int i = 0; i < broj; i++)
+            {
+                var proizvod = proizvodi[i];
+                if (proizvod is null)
+                    continue;
+                if (proizvod.Stock <= 0 || proizvod.Stock > 1000)
+                    continue;
+                if (!double.IsFinite(proizvod.Price) || proizvod.Price < 0.01 || proizvod.Price > 10000)
+                    continue;
+
+                ukupno += (decimal)proizvod.Price * proizvod.Stock;
+            }
+            return decimal.Round(ukupno, 2, MidpointRounding.AwayFromZero);
+        }
+
         // GET: Products/Details/5
         [AllowAnonymous]
         public async Task<IActionResult> Details(int? id)
